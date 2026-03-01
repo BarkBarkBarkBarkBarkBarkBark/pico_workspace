@@ -1,0 +1,44 @@
+{
+  "source": {
+    "path": "/Users/marco/Cursor_Folder/Cursor_Codespace/pico_workspace/human_context/pico-2-w-pinout.pdf",
+    "sha256": "42d3092e901ef10846ae5eea5f4b3f73e1b577985ad6baa1b145d05559cc9f89",
+    "extracted_at": "2026-02-14T07:19:03.537741+00:00"
+  },
+  "output": {
+    "root": "/Users/marco/Cursor_Folder/Cursor_Codespace/pico_workspace/machine_context/ingested/pico_2_w_pinout",
+    "markdown": "/Users/marco/Cursor_Folder/Cursor_Codespace/pico_workspace/machine_context/ingested/pico_2_w_pinout/markdown",
+    "images": "/Users/marco/Cursor_Folder/Cursor_Codespace/pico_workspace/machine_context/ingested/pico_2_w_pinout/images"
+  },
+  "pdf_metadata": {
+    "format": "PDF 1.4",
+    "title": "pico2w-pinout.png",
+    "author": "",
+    "subject": "",
+    "keywords": "",
+    "creator": "Preview",
+    "producer": "macOS Version 15.1 (Build 24B83) Quartz PDFContext, AppendMode 1.1",
+    "creationDate": "D:20241125041935Z00'00'",
+    "modDate": "D:20241125042009Z00'00'",
+    "trapped": "",
+    "encryption": null
+  },
+  "page_count": 1,
+  "pages": [
+    {
+      "page": 1,
+      "text_chars": 0,
+      "used_ocr": false,
+      "images": [
+        {
+          "page": 1,
+          "index": 1,
+          "xref": 5,
+          "ext": "png",
+          "filename": "page_001_img_001_xref_5.png",
+          "width": 3508,
+          "height": 2296
+        }
+      ]
+    }
+  ]
+}

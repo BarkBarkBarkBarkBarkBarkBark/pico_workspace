@@ -1,0 +1,14 @@
+# Secrets
+pico/app/secrets.py
+.env
+.env.*
+
+# MicroPython device-root secrets (if you copy them for single-file apps)
+secrets.py
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store

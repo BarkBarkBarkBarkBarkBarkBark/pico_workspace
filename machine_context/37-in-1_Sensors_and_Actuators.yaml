@@ -1,0 +1,205 @@
+meta:
+  kit: "37-in-1 Sensors & Actuators"
+  source_pdf: "human_context/37-in-1_Sensors&Actuators.pdf"
+  source_text: "machine_context/37-in-1_Sensors&Actuators.txt"
+  generated_utc: "2026-02-11T22:34:50Z"
+inventory:
+  - id: 1
+    name: "DS18B20 Module"
+    quantity: 1
+  - id: 2
+    name: "SHOCK SWITCH"
+    quantity: 1
+  - id: 3
+    name: "Hall Magnetic sensor Module"
+    quantity: 1
+  - id: 4
+    name: "BUTTON SWITCH"
+    quantity: 1
+  - id: 5
+    name: "Infrared Receiver"
+    quantity: 1
+  - id: 6
+    name: "IR Emission"
+    quantity: 1
+  - id: 7
+    name: "Passive buzzer"
+    quantity: 1
+  - id: 8
+    name: "Laser module"
+    quantity: 1
+  - id: 9
+    name: "SMD RGB module"
+    quantity: 1
+  - id: 10
+    name: "RGB LED module"
+    quantity: 1
+  - id: 11
+    name: "TEMP and humidity module"
+    quantity: 1
+  - id: 12
+    name: "Photo-interrupter MODULE"
+    quantity: 1
+  - id: 13
+    name: "Mercury Switch"
+    quantity: 1
+  - id: 14
+    name: "Tilt SWITCH MODULE"
+    quantity: 1
+  - id: 15
+    name: "Reed switch module"
+    quantity: 1
+  - id: 16
+    name: "Mini reed switch module"
+    quantity: 1
+  - id: 17
+    name: "Mini two-color module"
+    quantity: 1
+  - id: 18
+    name: "Dual-color Common- Cathode LED"
+    quantity: 1
+  - id: 19
+    name: "Knock Sensor"
+    quantity: 1
+  - id: 20
+    name: "Digital temperature module"
+    quantity: 1
+  - id: 21
+    name: "Flame module"
+    quantity: 1
+  - id: 22
+    name: "MENTAL TOUCH MODULE"
+    quantity: 1
+  - id: 23
+    name: "Analog temp module"
+    quantity: 1
+  - id: 24
+    name: "Photo-resistor module"
+    quantity: 1
+  - id: 25
+    name: "7 color flash module"
+    quantity: 1
+  - id: 26
+    name: "High-sensitive Voice Sensor"
+    quantity: 1
+  - id: 27
+    name: "Magic light cup MODULE"
+    quantity: 2
+  - id: 28
+    name: "Joystick module"
+    quantity: 1
+  - id: 29
+    name: "Linear hall module"
+    quantity: 1
+  - id: 30
+    name: "Analog hall module"
+    quantity: 1
+  - id: 31
+    name: "Avoidance module"
+    quantity: 1
+  - id: 32
+    name: "Tracking module"
+    quantity: 1
+  - id: 33
+    name: "Rotary encoders module"
+    quantity: 1
+  - id: 34
+    name: "Buzzer module"
+    quantity: 1
+  - id: 35
+    name: "Heartbeat module"
+    quantity: 1
+  - id: 36
+    name: "Relay module"
+    quantity: 1
+  - id: 37
+    name: "Small sound module"
+    quantity: 1
+lessons:
+  - number: 1
+    title: "TEMP AND HUMIDITY MODULE"
+    module_ids: [11]
+  - number: 2
+    title: "SHOCK SWITCH"
+    module_ids: [2]
+  - number: 3
+    title: "HALL MAGNETIC SENSOR MODULE"
+    module_ids: [3]
+  - number: 4
+    title: "BUTTON SWITCH"
+    module_ids: [4]
+  - number: 5
+    title: "INFRARED RECEIVER AND IR EMISSION"
+    module_ids: [6, 5]
+  - number: 6
+    title: "PASSIVE BUZZER MODULE"
+    module_ids: [7, 34]
+  - number: 7
+    title: "LASER MODULE"
+    module_ids: [8]
+  - number: 8
+    title: "SMD RGB MODULE AND RGB MODULE"
+    module_ids: [9, 10]
+  - number: 9
+    title: "DS18B20 DIGITAL TEMPERATURE SENSOR MODULE"
+    module_ids: [1]
+  - number: 10
+    title: "PHOTO-INTERRUPTER MODULE"
+    module_ids: [12]
+  - number: 11
+    title: "MERCURY SWITCH"
+    module_ids: [13]
+  - number: 12
+    title: "TILT SWITCH MODULE"
+    module_ids: [14]
+  - number: 13
+    title: "REED SWITCH AND MINI REED SWITCH MODULE"
+    module_ids: [16, 15]
+  - number: 14
+    title: "DUAL-COLOR COMMON-CATHODE LED"
+    module_ids: [18]
+  - number: 15
+    title: "KNOCK SENSOR"
+    module_ids: [19]
+  - number: 16
+    title: "DIGITAL TEMPERATURE MODULE"
+    module_ids: [20]
+  - number: 17
+    title: "FLAME SENSOR MODULE"
+    module_ids: [21]
+  - number: 18
+    title: "MENTAL TOUCH MODULE"
+    module_ids: [22]
+  - number: 19
+    title: "ANALOG TEMP MODULE"
+    module_ids: [23]
+  - number: 20
+    title: "PHOTORESISTOR MODULE"
+    module_ids: [24]
+  - number: 21
+    title: "7 COLOR FLASH LED MODULE"
+    module_ids: [25]
+  - number: 22
+    title: "HIGH-SENSITIVE VOICE SENSOR"
+    module_ids: [26]
+  - number: 23
+    title: "MAGIC LIGHT CUP MODULE"
+    module_ids: [27]
+  - number: 24
+    title: "JOYSTICK MODULE"
+    module_ids: [28]
+  - number: 25
+    title: "LINEAR HALL AND ANALOG HALL MODULE"
+    module_ids: [30, 29]
+  - number: 26
+    title: "TRACKING MODULE AND AVOIDANCE MODULE"
+    module_ids: [32, 31]
+  - number: 27
+    title: "ROTARY ENCODERS MODULE"
+    module_ids: [33]
+  - number: 28
+    title: "1 CHANNEL RELAY MODULE"
+    module_ids: [36]
+  - number: 29
+    title: "HEARTBEAT MODULE"
+    module_ids: [35]

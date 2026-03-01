@@ -1,0 +1,90 @@
+legend:
+	Power: red
+	Ground: black
+	GPIO: green
+	ADC: purple
+	UART: yellow
+	SPI: blue
+	I2C: orange
+	System_Control: gray
+	Debugging: magenta
+
+# Physical header pins 1..40 (the 2x20 pins on the board)
+pins:
+	1: {name: GP0,  types: [GPIO, UART, I2C, SPI], uart: UART0_TX, i2c: I2C0_SDA, spi: SPI0_RX}
+	2: {name: GP1,  types: [GPIO, UART, I2C, SPI], uart: UART0_RX, i2c: I2C0_SCL, spi: SPI0_CSn}
+	3: {name: GND,  types: [Ground]}
+	4: {name: GP2,  types: [GPIO, I2C, SPI],       i2c: I2C1_SDA, spi: SPI0_SCK}
+	5: {name: GP3,  types: [GPIO, I2C, SPI],       i2c: I2C1_SCL, spi: SPI0_TX}
+	6: {name: GP4,  types: [GPIO, UART, I2C, SPI], uart: UART1_TX, i2c: I2C0_SDA, spi: SPI0_RX}
+	7: {name: GP5,  types: [GPIO, UART, I2C, SPI], uart: UART1_RX, i2c: I2C0_SCL, spi: SPI0_CSn}
+	8: {name: GND,  types: [Ground]}
+	9: {name: GP6,  types: [GPIO, I2C, SPI],       i2c: I2C1_SDA, spi: SPI0_SCK}
+	10: {name: GP7,  types: [GPIO, I2C, SPI],       i2c: I2C1_SCL, spi: SPI0_TX}
+	11: {name: GP8,  types: [GPIO, UART, I2C, SPI], uart: UART1_TX, i2c: I2C0_SDA, spi: SPI1_RX}
+	12: {name: GP9,  types: [GPIO, UART, I2C, SPI], uart: UART1_RX, i2c: I2C0_SCL, spi: SPI1_CSn}
+	13: {name: GND,  types: [Ground]}
+	14: {name: GP10, types: [GPIO, I2C, SPI],       i2c: I2C1_SDA, spi: SPI1_SCK}
+	15: {name: GP11, types: [GPIO, I2C, SPI],       i2c: I2C1_SCL, spi: SPI1_TX}
+	16: {name: GP12, types: [GPIO, UART, I2C, SPI], uart: UART0_TX, i2c: I2C0_SDA, spi: SPI1_RX}
+	17: {name: GP13, types: [GPIO, UART, I2C, SPI], uart: UART0_RX, i2c: I2C0_SCL, spi: SPI1_CSn}
+	18: {name: GND,  types: [Ground]}
+	19: {name: GP14, types: [GPIO, I2C, SPI],       i2c: I2C1_SDA, spi: SPI1_SCK}
+	20: {name: GP15, types: [GPIO, I2C, SPI],       i2c: I2C1_SCL, spi: SPI1_TX}
+
+	21: {name: GP16, types: [GPIO, UART, I2C, SPI], uart: UART0_TX, i2c: I2C0_SDA, spi: SPI0_RX}
+	22: {name: GP17, types: [GPIO, UART, I2C, SPI], uart: UART0_RX, i2c: I2C0_SCL, spi: SPI0_CSn}
+	23: {name: GND,  types: [Ground]}
+	24: {name: GP18, types: [GPIO, I2C, SPI],       i2c: I2C1_SDA, spi: SPI0_SCK}
+	25: {name: GP19, types: [GPIO, I2C, SPI],       i2c: I2C1_SCL, spi: SPI0_TX}
+	26: {name: GP20, types: [GPIO, I2C],            i2c: I2C0_SDA}
+	27: {name: GP21, types: [GPIO, I2C],            i2c: I2C0_SCL}
+	28: {name: GND,  types: [Ground]}
+	29: {name: GP22, types: [GPIO], note: "Used by onboard Infineon CYW43439 WiFi/BT on Pico 2 W; avoid using unless you know it is free."}
+	30: {name: RUN,  types: [System_Control], note: "Active-low reset input (pull low to reset)."}
+	31: {name: GP26, types: [GPIO, ADC], adc: ADC0}
+	32: {name: GP27, types: [GPIO, ADC], adc: ADC1, i2c: I2C1_SCL}
+	33: {name: AGND, types: [Ground], note: "Analog ground for ADC (tie to GND)."}
+	34: {name: GP28, types: [GPIO, ADC], adc: ADC2}
+	35: {name: ADC_VREF, types: [Power], note: "ADC reference voltage (typically tie to 3V3)."}
+	36: {name: 3V3_OUT,  types: [Power], note: "Regulated 3.3V output."}
+	37: {name: 3V3_EN,   types: [System_Control], note: "3.3V regulator enable (low disables 3V3_OUT)."}
+	38: {name: GND,      types: [Ground]}
+	39: {name: VSYS,     types: [Power], note: "Main supply input to regulator (from battery/external 1.8–5.5V-ish; also fed from USB via diode)."}
+	40: {name: VBUS,     types: [Power], note: "5V from USB (present only when USB connected)."}
+
+# Convenience: reverse lookup (GPIO name -> physical header pin number)
+# Only includes GPIOs that are broken out to the 40-pin header.
+gpio_to_header_pin:
+	GP0: 1
+	GP1: 2
+	GP2: 4
+	GP3: 5
+	GP4: 6
+	GP5: 7
+	GP6: 9
+	GP7: 10
+	GP8: 11
+	GP9: 12
+	GP10: 14
+	GP11: 15
+	GP12: 16
+	GP13: 17
+	GP14: 19
+	GP15: 20
+	GP16: 21
+	GP17: 22
+	GP18: 24
+	GP19: 25
+	GP20: 26
+	GP21: 27
+	GP22: 29
+	GP26: 31
+	GP27: 32
+	GP28: 34
+
+# Debugging (not on the 1..40 header): Pico boards expose SWD pads for debug/programming.
+debug_pads:
+	- SWDIO
+	- SWCLK
+	- GND

@@ -1,0 +1,291 @@
+inventory:
+  meta:
+    schema_version: 1
+    updated_yyyy_mm_dd: 2026-02-16
+    purpose: >
+      Hardware inventory for this workspace, optimized for agent use:
+      fast lookup of parts, constraints, and safe wiring patterns.
+    workspace_paths:
+      pico_pin_reference: machine_context/pico_2_w-pins.yaml
+      kit_reference: machine_context/37-in-1_Sensors_and_Actuators.yaml
+      kit_reference_alt: machine_context/37-in-1_Sensors&Actuators.txt
+    notes:
+      - keep_ids_stable_for_agent_queries
+      - add_quantities_when_known
+
+  quick_facts:
+    logic_level: 3.3v
+    common_ground_required: true
+    power_safety:
+      - never_connect_5v_vbus_to_gpio
+      - modules_labeled_5v_should_be_tested_at_3v3_first
+      - share_ground_between_pico_and_any_external_power
+    wiring_patterns:
+      - id: button_direct_to_gpio
+        summary: Use internal pull-up/pull-down; button to GND or 3V3.
+      - id: buzzer_or_motor_switching
+        summary: Use a transistor/MOSFET if load current is uncertain.
+      - id: ws2812_data_and_power
+        summary: >
+          WS2812/SK6812 best practice: 5V power + common GND + 330Ω series data +
+          470–1000µF bulk cap at strip input; level-shift data if needed.
+
+  power:
+    supplies:
+      - id: psu_5v_dc
+        type: dc_power_supply
+        nominal_voltage_v: 5
+        current_a: unknown
+        connector: unknown
+        quantity: unknown
+        recommended_role:
+          - power_ws2812_led_strips
+          - power_5v_modules
+        notes:
+          - share_ground_between_pico_and_any_external_power
+          - never_connect_5v_vbus_to_gpio
+
+  compute:
+    jetson:
+      - id: jetson_orin_nano
+        role: central_brain
+        os: linux
+        responsibilities:
+          - saw_runtime
+          - llm_agent_orchestration
+          - ui
+          - storage
+          - message_broker
+
+    microcontrollers:
+      - id: pico_2w
+        type: microcontroller
+        cpu: rp2350
+        wifi: true
+        bluetooth: true
+        adc: onboard
+        flash: external
+        os: bare_metal
+        firmware_options:
+          - micropython
+          - c_cpp
+        recommended_role:
+          - timing_critical_io
+          - local_sensor_hub
+          - pwm_control
+        references:
+          - machine_context/pico_2_w-pins.yaml
+
+      - id: esp32
+        type: microcontroller
+        wifi: true
+        bluetooth: true
+        adc: onboard
+        flash: external
+        os: rtos
+        firmware_options:
+          - micropython
+          - arduino_c
+          - esp_idf
+        recommended_role:
+          - wireless_sensor_node
+          - distributed_sensing
+          - battery_powered_nodes
+
+  adc:
+    - id: ads1115
+      quantity: 4
+      resolution_bits: 16
+      channels: 4
+      interface: i2c
+      logic_level: 3.3v
+      recommended_role:
+        - jetson_local_analog_inputs
+        - high_quality_adc
+      notes:
+        - do_not_exceed_vdd
+        - programmable_gain_available
+
+  sensors:
+    kit:
+      id: hw_a017_37_in_1
+      category: mixed_signal_sensor_kit
+      notes:
+        - sensor_list_is_capability_index_not_a_count
+
+    analog:
+      - photoresistor
+      - analog_temperature
+      - linear_hall
+      - analog_hall
+      - joystick_xy
+      - sound_sensor_small
+      - sound_sensor_big
+
+    digital:
+      - button
+      - tilt_switch
+      - ball_switch
+      - shock_tap
+      - reed_switch
+      - mini_reed_switch
+      - tracking_sensor
+      - obstacle_avoidance
+      - light_blocking_photointerrupter
+      - touch_sensor
+
+    environmental:
+      - dht11_temp_humidity
+      - ds18b20_digital_temperature
+
+    optical_ir:
+      - ir_receiver
+      - ir_transmitter
+      - laser_emitter
+      - flame_sensor
+      - heartbeat_sensor
+      - light_cup_pair
+
+    magnetic_motion:
+      - hall_magnetic_digital
+      - rotary_encoder
+
+    audio:
+      - id: inmp441_i2s_mic
+        type: microphone_module
+        interface: i2s
+        logic_level: 3.3v
+        power: 3.3v
+        quantity: unknown
+        recommended_role:
+          - digital_audio_capture
+          - fft_front_end
+        notes:
+          - i2s_requires_bclk_lrclk_ws_and_data_lines
+          - many_breakouts_have_l_r_select_pin_for_mono_channel_choice
+        lines:
+          - VDD: Microphones power module
+          - GND: Common Ground signal
+          - SCK: Serial Clock (clocks individual audio bits)
+          - WS: Word Select, tells wether the word comes from left or ri9ght audio channel
+          - SD: Serial Data - data stream to pico
+          - L/R: sets wether the mic transmits its samples in the left or right slot of the I2S frame
+
+      - id: ics_43434_i2s_mic
+        type: microphone_module
+        interface: i2s
+        logic_level: 3.3v
+        power: 3.3v
+        quantity: unknown
+        recommended_role:
+          - digital_audio_capture
+        notes:
+          - i2s_wiring_similar_to_inmp441_class_modules
+
+      - id: max4466_mic_amp_module
+        type: microphone_module
+        interface: analog
+        output: analog
+        quantity: unknown
+        recommended_role:
+          - simple_audio_level
+          - adc_audio_sampling
+        notes:
+          - ensure_output_stays_within_adc_input_range_0_to_3v3
+          - consider_ads1115_for_higher_quality_offboard_adc
+
+      - id: max9814_mic_amp_module
+        type: microphone_module
+        interface: analog
+        output: analog
+        has_agc: true
+        quantity: unknown
+        recommended_role:
+          - voice_level_sensing
+          - adc_audio_sampling
+        notes:
+          - ensure_output_stays_within_adc_input_range_0_to_3v3
+          - consider_ads1115_for_higher_quality_offboard_adc
+
+  actuators:
+    - relay
+    - active_buzzer
+    - passive_buzzer
+    - rgb_led
+    - smd_rgb_led
+    - two_color_led
+    - seven_color_flash_led
+    - ws2812b_led_strip
+    - sk6812_led_strip
+
+  prototyping:
+    breadboards:
+      - size: full
+        quantity: 1
+      - size: mini
+        quantity: multiple
+
+    wiring:
+      - dupont_male_male
+      - dupont_male_female
+      - pin_headers_breakaway
+
+    passives:
+      resistors:
+        assorted: true
+        known_values:
+          - id: r_330ohm
+            value_ohm: 330
+            quantity: unknown
+            recommended_role:
+              - ws2812_data_series_resistor
+              - led_current_limit
+      capacitors:
+        ceramic_assorted: true
+        known_values:
+          - id: c_0p1uf_ceramic
+            value_uf: 0.1
+            quantity: unknown
+            recommended_role:
+              - ic_decoupling
+          - id: c_470_1000uf_electrolytic
+            value_range_uf: [470, 1000]
+            quantity: unknown
+            recommended_role:
+              - ws2812_bulk_cap_at_strip_input
+              - power_rail_transient_buffer
+      leds:
+        assorted_colors: true
+
+    ics:
+      - id: sn74ahct125n
+        type: buffer_level_shifter
+        family: 74ahct
+        channels: 4
+        quantity: unknown
+        recommended_role:
+          - ws2812_data_level_shift_3v3_to_5v
+          - general_3v3_to_5v_buffering
+        notes:
+          - power_at_5v_when_used_for_ws2812_data_shifting
+          - add_c_0p1uf_decoupling_close_to_vcc_gnd
+          - never_connect_5v_outputs_to_pico_gpio
+
+  tools:
+    - soldering_iron
+    - solder
+    - desoldering_braid
+    - electronics_tool_kit
+
+  examples_in_workspace:
+    micropython:
+      - blink.py
+      - blink_button.py
+      - buzzer.py
+
+  recommended_first_tests:
+    - blink_led
+    - read_adc_channel
+    - button_press_detect
+    - mqtt_publish_heartbeat
+    - sensor_registry_announce

@@ -1,0 +1,152 @@
+id: pico2w_i2s_fft_web_spectrogram
+goal: >
+  Create a MicroPython project for Raspberry Pi Pico 2 W that:
+  (1) captures mono audio from an INMP441 I2S mic,
+  (2) computes an onboard FFT repeatedly,
+  (3) exposes the FFT magnitude bins over the network on a fixed port,
+  (4) serves a simple local webpage that renders a live spectrum/spectrogram view.
+  This is Step 1 of a pipeline; later we will reuse the same FFT bins for LED color-reactive effects
+  and optionally stream raw/encoded audio to another device for speech-to-text.
+
+hardware:
+  mcu: Raspberry Pi Pico 2 W (RP2350)
+  mic: INMP441 I2S omnidirectional MEMS mic
+  leds: WS2812B (future step; not required for first milestone)
+  level_shifter: SN74* buffer gate (note: not needed for INMP441; keep for LED data line later)
+  notes:
+    - INMP441 is 3.3V logic; do NOT feed 5V.
+    - For WS2812B data line later, the SN74 buffer at 5V is appropriate for 3.3V->5V shifting.
+
+pin_plan:
+  # Choose reasonable defaults; allow overrides in config.py
+  i2s_bclk: GP10
+  i2s_lrclk_ws: GP11
+  i2s_din: GP12
+  i2s_sd_out: null  # not used for mic input
+  # INMP441 pins:
+  mic_vdd: 3V3
+  mic_gnd: GND
+  mic_l_r: GND  # mono; choose one channel. Some breakouts use L/R select.
+  mic_sck: i2s_bclk
+  mic_ws: i2s_lrclk_ws
+  mic_sd: i2s_din
+
+network:
+  wifi:
+    ssid_env_var: WIFI_SSID
+    pass_env_var: WIFI_PASSWORD
+    fallback_config_file: secrets.py  # contains WIFI_SSID/WIFI_PASSWORD
+  http_server:
+    port: 8080
+    endpoints:
+      - path: /
+        type: html
+        purpose: "Live spectrum/spectrogram UI"
+      - path: /fft
+        type: json
+        purpose: "Latest FFT magnitude bins"
+      - path: /meta
+        type: json
+        purpose: "Sample rate, fft size, bin count, window, etc."
+
+signal_processing:
+  target_sample_rate_hz: 16000
+  bits_per_sample: 32  # INMP441 commonly outputs 24-bit left-justified in 32-bit frames
+  channels: 1
+  fft:
+    fft_size: 256          # keep small for MicroPython; can bump to 512 later
+    hop_size: 128          # 50% overlap
+    window: hann
+    output_bins: 64        # downsample magnitude bins for UI stability
+    magnitude_scale: "log" # 20*log10(mag + eps)
+    update_rate_hz: 20     # UI refresh target
+
+implementation_constraints:
+  language: MicroPython
+  board_firmware: >
+    Use official MicroPython build for Pico 2 W if it includes machine.I2S.
+    If machine.I2S is unavailable, implement I2S RX using rp2.PIO (minimal, stable).
+  libraries:
+    prefer:
+      - ulab  # use ulab.fft if available for speed
+    fallback:
+      - "pure_python_fft"  # implement small radix-2 FFT if ulab missing (acceptable for 256 size)
+  performance_notes:
+    - Avoid allocating inside the audio loop; reuse buffers.
+    - Precompute Hann window.
+    - Use integer->float conversion only for the FFT input window, not for everything.
+
+deliverables:
+  files:
+    - name: boot.py
+      purpose: "Optional: set CPU freq; basic boot setup"
+    - name: main.py
+      purpose: "Connect WiFi, start I2S capture task, start HTTP server, compute FFT, serve UI"
+    - name: config.py
+      purpose: "Pins, sample rate, fft_size, hop_size, port, bin count"
+    - name: secrets.py
+      purpose: "WIFI_SSID/WIFI_PASSWORD (gitignored)"
+    - name: dsp.py
+      purpose: "Windowing + FFT + binning + log scaling; ulab or fallback FFT"
+    - name: i2s_rx.py
+      purpose: "I2S receive abstraction (machine.I2S or PIO fallback)"
+    - name: webui.html
+      purpose: "Single-page UI: spectrum bars + scrolling spectrogram canvas"
+    - name: webserver.py
+      purpose: "Tiny HTTP server routing /, /fft, /meta"
+    - name: README.md
+      purpose: "Wiring diagram, flashing steps, testing instructions"
+
+acceptance_criteria:
+  - "Pico 2 W connects to WiFi and prints its IP to REPL/serial."
+  - "Visiting http://<pico_ip>:8080/ shows a page that updates at least ~10 FPS."
+  - "/fft returns JSON with an array of magnitudes length = output_bins (e.g., 64)."
+  - "When speaking near the mic, spectrum energy visibly changes (esp. 100Hz–4kHz region)."
+  - "CPU/memory stable for 10 minutes without crashing (no runaway allocations)."
+
+ui_requirements:
+  spectrum_view:
+    type: "bar chart"
+    x: "frequency bins"
+    y: "log magnitude"
+  spectrogram_view:
+    type: "scrolling heatmap"
+    render: "canvas"
+    data_source: "/fft polled"
+    color_map: "simple gradient; no external deps"
+
+suggested_http_payloads:
+  /fft:
+    example: { ts_ms: 123456, bins: [ -52.1, -48.0, -45.2, "..."], peak_db: -20.3 }
+  /meta:
+    example:
+      sample_rate_hz: 16000
+      fft_size: 256
+      hop_size: 128
+      output_bins: 64
+      window: hann
+      nyquist_hz: 8000
+
+dev_notes_for_agent:
+  - "Keep the first milestone simple: polling JSON is fine (no websockets required)."
+  - "Add a constant DC blocker/high-pass optional step later; not required now."
+  - "INMP441 output format: confirm left/right channel select pin behavior; default to one channel."
+  - "If using machine.I2S, implement with proper frame format and test quickly with a sanity RMS meter."
+  - "If ulab import fails, use fallback FFT (radix-2 iterative) and keep fft_size small."
+
+test_plan:
+  - step: "Run with a synthetic tone generator (optional): clap test + voice test in quiet room."
+  - step: "Verify /meta returns correct settings."
+  - step: "Check /fft updates monotonic timestamp and array length."
+  - step: "Stress test 10 minutes; watch for MemoryError; ensure no per-loop allocations."
+  - step: "Document wiring clearly in README.md with pin names and module labels."
+
+non_goals_for_this_milestone:
+  - "WS2812 LED output (next step)."
+  - "Streaming raw audio off-device (later step)."
+  - "Speech-to-text on Pico (not happening; will be offloaded)."
+
+next_step_hooks:
+  - "Expose FFT bins also via UDP broadcast (optional) so a separate LED controller can subscribe."
+  - "Add /led endpoint later to change palette/mapping."
+  - "Add endpoint /rms for audio level meter."
